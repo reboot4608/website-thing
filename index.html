@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz audio player</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#171a2b;--mut:#5d6278;--acc:#3b46c4}
+@media(prefers-color-scheme:dark){:root{--bg:#11131d;--card:#1b1e2c;--ink:#eceefa;--mut:#a3a8c0;--acc:#8f99ff}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:440px;margin:auto;padding:20px}
+section{background:var(--card);border-radius:14px;padding:16px;margin:12px 0}
+h1{font-size:1.4rem;margin:0}h2{font-size:1rem;margin:0 0 6px}p{margin:6px 0;color:var(--mut)}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:14px 0;flex:1;background:var(--acc);color:var(--bg)}
+.row{display:flex;gap:8px}input[type=range]{width:100%;accent-color:var(--acc)}input[type=file]{max-width:100%}
+ol{margin:0;padding-left:20px;max-height:180px;overflow:auto}
+</style></head><body><main>
+<h1>Quiz audio player</h1>
+<section><h2 id="name">Energy stores quiz</h2>
+<input type="range" id="bar" min="0" value="0" step="0.1" aria-label="Position"><p id="time">0:00</p>
+<div class="row"><button id="back">−10s</button><button id="play">Play</button><button id="fwd">+10s</button></div>
+<audio id="a" src="quiz.mp3" preload="metadata"></audio></section>
+<section><h2>Headphone test</h2><p>Press Play here first, then try your buttons: once (play/pause), twice (+10s), three times (−10s).</p>
+<p id="support"></p><ol id="log"></ol></section>
+<section><h2>Use another MP3</h2><input type="file" id="file" accept="audio/*"></section>
+</main><script>
+const $=id=>document.getElementById(id),a=$('a');
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function log(t){const li=document.createElement('li');li.textContent=t;$('log').prepend(li)}
+function seek(t){if(isFinite(a.duration))a.currentTime=Math.min(a.duration,Math.max(0,t))}
+function start(){a.play().catch(()=>log('Could not play. Tap Play on the page.'))}
+function draw(){$('bar').max=a.duration||0;$('bar').value=a.currentTime;$('time').textContent=fmt(a.currentTime)+' / '+fmt(a.duration||0)}
+['timeupdate','loadedmetadata','seeked'].forEach(e=>a.addEventListener(e,draw));
+$('play').onclick=()=>a.paused?start():a.pause();
+$('back').onclick=()=>seek(a.currentTime-10);$('fwd').onclick=()=>seek(a.currentTime+10);
+$('bar').oninput=e=>seek(+e.target.value);
+function state(){$('play').textContent=a.paused?'Play':'Pause';if('mediaSession'in navigator)navigator.mediaSession.playbackState=a.paused?'paused':'playing'}
+a.onplay=a.onpause=state;
+function meta(t){$('name').textContent=t;try{navigator.mediaSession.metadata=new MediaMetadata({title:t,artist:'Revision'})}catch(e){}}
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;a.src=URL.createObjectURL(f);meta(f.name)};
+if('mediaSession'in navigator){
+meta('Energy stores quiz');
+const h={play:['Play',start],pause:['Pause',()=>a.pause()],
+nexttrack:['Skip button → +10s',()=>seek(a.currentTime+10)],previoustrack:['Back button → −10s',()=>seek(a.currentTime-10)],
+seekforward:['Seek forward → +10s',()=>seek(a.currentTime+10)],seekbackward:['Seek back → −10s',()=>seek(a.currentTime-10)]};
+for(const k in h)try{navigator.mediaSession.setActionHandler(k,()=>{h[k][1]();log('Received: '+h[k][0])})}catch(e){}
+$('support').textContent='Presses that reach the page are listed here.';
+}else $('support').textContent='This browser does not support headphone controls for web pages.';
+</script></body></html>
