@@ -1,0 +1,12 @@
+:root{color-scheme:light dark;--card:light-dark(#fff,#1b1e2c);--acc:light-dark(#3b46c4,#8f99ff);--on:light-dark(#fff,#11131d)}
+body{margin:0;background:light-dark(#f4f5fb,#11131d);font:16px/1.5 system-ui,sans-serif}
+main{max-width:600px;margin:auto;padding:16px}
+section{background:var(--card);border-radius:12px;padding:14px;margin:12px 0}
+h1,h2,h3{margin:4px 0 8px;line-height:1.25}
+input,select,textarea,button,.button{box-sizing:border-box;width:100%;font:inherit;padding:10px;margin:4px 0;border-radius:8px;border:1px solid #8886}
+button,.button{display:block;text-align:center;text-decoration:none;cursor:pointer;background:var(--acc);color:var(--on);border:0;font-weight:600}
+button.plain{background:none;color:var(--acc)}button:disabled{opacity:.5}
+.row{display:flex;gap:8px}[hidden]{display:none!important}
+audio{width:100%}img{max-width:100%;border-radius:8px}
+.q{border-bottom:1px solid #8884;padding:8px 0}
+#tree details{margin-left:6px}#tree details details{margin-left:18px}
